@@ -345,16 +345,16 @@ data:
                 "uid": "PBFA97CFB590B2093"
               },
               "disableTextWrap": false,
-              "editorMode": "builder",
+              "editorMode": "code",
               "exemplar": false,
-              "expr": "llmmllab_api_queue_size_by_model",
+              "expr": "sum(llmmllab_api_queue_size_by_model)",
               "fullMetaSearch": false,
               "hide": false,
               "includeNullMetadata": true,
-              "instant": true,
-              "legendFormat": "{{model_id}}",
-              "range": false,
-              "refId": "B",
+              "instant": false,
+              "legendFormat": "queued",
+              "range": true,
+              "refId": "A",
               "useBackend": false
             }
           ],
@@ -2609,7 +2609,7 @@ data:
         "list": []
       },
       "time": {
-        "from": "now-5m",
+        "from": "now-1h",
         "to": "now"
       },
       "timepicker": {},
@@ -2678,6 +2678,12 @@ spec:
                   key: admin-password
             - name: GF_AUTH_ANONYMOUS_ENABLED
               value: "false"
+            - name: GF_SESSION_COOKIE_SAMESITE
+              value: disabled
+            - name: GF_AUTH_TOKEN_ROTATION_INTERVAL_MINUTES
+              value: "43200"
+            - name: GF_AUTH_LOGIN_TIMEOUT
+              value: "720h"
           resources:
             requests:
               memory: "256Mi"
