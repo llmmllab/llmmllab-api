@@ -406,7 +406,14 @@ async def edit_image(
                 method="POST",
                 path="sdapi/v1/img2img",
                 json=payload,
-                timeout=600.0,
+                # 20 min: a Qwen-Image-Edit cold start (~2 min) plus 50
+                # diffusion steps (~11 min at ~13 s/step) plus ref-image
+                # encoding can exceed 10 min.  The old 600 s timeout let a
+                # concurrent LLM reload (which the harness triggers between
+                # tool calls) collide with the in-flight edit and tear the
+                # sd-server down mid-generation; a longer timeout keeps the
+                # edit request alive long enough to finish first.
+                timeout=1200.0,
             )
 
             if response.status_code != 200:
