@@ -106,9 +106,7 @@ ENABLE_TOOL_CONTINUATION = (
 # secondary pass reuses the cached prefix, so a genuinely-done turn that merely
 # forgot the marker costs one short generation, not a full re-prefill.
 # Default ON; set ENABLE_SUMMARY_NUDGE=false to disable.
-ENABLE_SUMMARY_NUDGE = (
-    os.environ.get("ENABLE_SUMMARY_NUDGE", "true").lower() == "true"
-)
+ENABLE_SUMMARY_NUDGE = os.environ.get("ENABLE_SUMMARY_NUDGE", "false").lower() == "true"
 
 # ── Reactive context-overflow recovery ────────────────────────────────
 # When llama.cpp rejects a prompt as larger than its KV window
@@ -167,18 +165,14 @@ MCP_WEB_TOOLS_URL = os.environ.get(
 # when its results don't satisfy the prompt.  Hitting the cap routes the
 # graph to END; the assistant message produced on that iteration is what
 # the client sees.
-SERVER_TOOL_MAX_ITERATIONS = int(
-    os.environ.get("SERVER_TOOL_MAX_ITERATIONS", "4")
-)
+SERVER_TOOL_MAX_ITERATIONS = int(os.environ.get("SERVER_TOOL_MAX_ITERATIONS", "4"))
 
 # - Priority Queue -
 PRIORITY_QUEUE_ENABLED = (
     os.environ.get("PRIORITY_QUEUE_ENABLED", "true").lower() == "true"
 )
 PRIORITY_QUEUE_MAX_SIZE = int(os.environ.get("PRIORITY_QUEUE_MAX_SIZE", "100"))
-PRIORITY_QUEUE_TIMEOUT_SEC = int(
-    os.environ.get("PRIORITY_QUEUE_TIMEOUT_SEC", "300")
-)
+PRIORITY_QUEUE_TIMEOUT_SEC = int(os.environ.get("PRIORITY_QUEUE_TIMEOUT_SEC", "300"))
 PRIORITY_QUEUE_AGE_THRESHOLD_SEC = int(
     os.environ.get("PRIORITY_QUEUE_AGE_THRESHOLD_SEC", "60")
 )
@@ -217,12 +211,8 @@ STALE_SERVER_RETRIES = int(os.environ.get("STALE_SERVER_RETRIES", "2"))
 # requests like list / status; acquire is the long-pole one because
 # llama-server cold-start can take 1-2 minutes for big quantised
 # models.
-RUNNER_HEALTH_TIMEOUT_SEC = float(
-    os.environ.get("RUNNER_HEALTH_TIMEOUT_SEC", "5.0")
-)
-RUNNER_FAST_TIMEOUT_SEC = float(
-    os.environ.get("RUNNER_FAST_TIMEOUT_SEC", "10.0")
-)
+RUNNER_HEALTH_TIMEOUT_SEC = float(os.environ.get("RUNNER_HEALTH_TIMEOUT_SEC", "5.0"))
+RUNNER_FAST_TIMEOUT_SEC = float(os.environ.get("RUNNER_FAST_TIMEOUT_SEC", "10.0"))
 RUNNER_ACQUIRE_TIMEOUT_SEC = float(
     os.environ.get("RUNNER_ACQUIRE_TIMEOUT_SEC", "150.0")
 )
@@ -233,16 +223,12 @@ RUNNER_ACQUIRE_TIMEOUT_SEC = float(
 # first token). The old hard-coded 120s here was the smallest cap on the whole
 # generation path and silently cut long cron turns well under their job budget.
 # Must stay <= the runner's PROXY_TIMEOUT or the runner cuts the stream first.
-RUNNER_CHAT_TIMEOUT_SEC = float(
-    os.environ.get("RUNNER_CHAT_TIMEOUT_SEC", "1800.0")
-)
+RUNNER_CHAT_TIMEOUT_SEC = float(os.environ.get("RUNNER_CHAT_TIMEOUT_SEC", "1800.0"))
 
 # Circuit-breaker thresholds for the runner pool.  After
 # ``RUNNER_MAX_ACQUIRE_FAILURES`` consecutive failures the endpoint
 # is marked unhealthy for ``RUNNER_UNHEALTHY_WINDOW_SEC`` seconds.
-RUNNER_MAX_ACQUIRE_FAILURES = int(
-    os.environ.get("RUNNER_MAX_ACQUIRE_FAILURES", "3")
-)
+RUNNER_MAX_ACQUIRE_FAILURES = int(os.environ.get("RUNNER_MAX_ACQUIRE_FAILURES", "3"))
 RUNNER_UNHEALTHY_WINDOW_SEC = float(
     os.environ.get("RUNNER_UNHEALTHY_WINDOW_SEC", "60.0")
 )
@@ -329,6 +315,4 @@ RAW_TOKEN_DEBUG = os.environ.get("RAW_TOKEN_DEBUG", "false").lower() in (
     "yes",
     "on",
 )
-RAW_TOKEN_DEBUG_DIR = os.environ.get(
-    "RAW_TOKEN_DEBUG_DIR", "/tmp/llmmllab_debug"
-)
+RAW_TOKEN_DEBUG_DIR = os.environ.get("RAW_TOKEN_DEBUG_DIR", "/tmp/llmmllab_debug")

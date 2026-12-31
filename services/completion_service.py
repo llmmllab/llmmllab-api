@@ -45,6 +45,7 @@ from services.continuation_logic import (
     maybe_continue_on_truncation,
     maybe_continue_on_truncation_nonstream,
     maybe_nudge_on_missing_summary,
+    maybe_nudge_on_missing_summary_nonstream,
     maybe_retry_on_empty,
     maybe_retry_on_empty_nonstream,
 )
@@ -1128,6 +1129,39 @@ class CompletionService:
                 and not skip_continuation
             ):
                 await maybe_continue_on_missing_tool_call_nonstream(
+                    CompletionService._build_and_run,
+                    result,
+                    user_id,
+                    messages,
+                    model_name,
+                    workflow_type,
+                    conversation_id,
+                    client_tools,
+                    server_tool_names,
+                    model_parameters,
+                )
+
+            # Summary-token heuristic for non-streaming: same as the
+            # streaming path — nudge when the model finishes with content
+            # but no *-(o.o)-* marker.
+            _ns_missing_summary = looks_like_missing_summary(_nonstream_text)
+            if (
+                _SUMMARY_NUDGE_ENABLED
+                and _CONTINUATION_ENABLED
+                and _ns_finish == "stop"
+                and result.has_content
+                and not result.has_tool_calls
+                and client_tools
+                and _ns_missing_summary
+            ):
+                logger.info(
+                    "Summary marker absent (non-stream) — nudging model",
+                    extra={
+                        "content_len": len(_nonstream_text),
+                        "model": model_name,
+                    },
+                )
+                await maybe_nudge_on_missing_summary_nonstream(
                     CompletionService._build_and_run,
                     result,
                     user_id,

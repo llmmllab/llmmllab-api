@@ -291,6 +291,54 @@ async def maybe_continue_on_hallucinated_tools(
         yield event, acc
 
 
+async def maybe_nudge_on_missing_summary_nonstream(
+    build_and_run: BuildAndRunFn,
+    result: CompletionResult,
+    user_id: str,
+    messages: list[Message],
+    model_name: str,
+    workflow_type,
+    conversation_id: int,
+    client_tools: list | None,
+    server_tool_names: set[str] | None,
+    model_parameters: ModelParameters | None = None,
+) -> None:
+    """Non-streaming counterpart to :func:`maybe_nudge_on_missing_summary`."""
+    accumulated_text = (
+        extract_text(result.chat_response.message)
+        if result.chat_response and result.chat_response.message
+        else ""
+    )
+    if not accumulated_text:
+        return
+    logger.info(
+        "Non-streaming: model response missing summary marker — sending nudge",
+        extra={
+            "content_len": len(accumulated_text),
+            "content_tail": accumulated_text[-200:] if accumulated_text else "",
+        },
+    )
+    nudge_messages = build_followup_messages(
+        messages,
+        MISSING_SUMMARY_NUDGE,
+        assistant_text=accumulated_text,
+    )
+    final = await collect_response(
+        build_and_run,
+        user_id,
+        nudge_messages,
+        model_name,
+        workflow_type,
+        conversation_id,
+        client_tools,
+        "auto",
+        server_tool_names,
+        model_parameters,
+    )
+    if final is not None:
+        set_result_response(result, final, server_tool_names)
+
+
 async def maybe_continue_on_hallucinated_tools_nonstream(
     build_and_run: BuildAndRunFn,
     result: CompletionResult,
